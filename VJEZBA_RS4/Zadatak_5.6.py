@@ -20,3 +20,40 @@ async def dohvati_cinjenicu(klijent, broj_zahtjeva, pokusaj):
         podaci=await odgovor.json()
         return podaci["fact"], odgovor.status
 
+async def dohvati_s_ponavljanjem(klijent, broj_zahtjeva, semafor):
+    odgoda=0.5
+
+    for pokusaj in range(1, 4):
+        try:
+            async with semafor:
+                cinjenica, status=await asyncio.wait_for(
+                    dohvati_cinjenicu(klijent, broj_zahtjeva, pokusaj),
+                    timeout=2
+                )
+
+            if status==200:
+                print(f"zahtjev {broj_zahtjeva}, pokusaj {pokusaj}: {cinjenica}")
+                return broj_zahtjeva, cinjenica, pokusaj
+
+            if status==503:
+                razlog="greska 503"
+            else:
+                razlog=f"http greska {status}"
+                print(f"zahtjev {broj_zahtjeva}, pokusaj {pokusaj}: {razlog}")
+                return broj_zahtjeva, None, pokusaj
+
+        except asyncio.TimeoutError:
+            razlog="isteklo vrijeme cekanja"
+
+        except aiohttp.ClientError as greska:
+            razlog=f"greska povezivanja: {greska}"
+            print(f"zahtjev {broj_zahtjeva}, pokusaj {pokusaj}: {razlog}")
+            return broj_zahtjeva, None, pokusaj
+
+        print(f"zahtjev {broj_zahtjeva}, pokusaj {pokusaj}: {razlog}")
+
+        if pokusaj<3:
+            await asyncio.sleep(odgoda)
+            odgoda=odgoda*2
+
+    return broj_zahtjeva, None, pokusaj
