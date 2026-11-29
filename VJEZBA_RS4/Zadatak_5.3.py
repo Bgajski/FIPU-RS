@@ -27,3 +27,31 @@ async def obradi_ocitanje(kamera_id):
 
     except ConnectionError:
         return kamera_id, None, "greska u povezivanju"
+    
+async def main():
+    rezultati=await asyncio.gather(
+        obradi_ocitanje(1),
+        obradi_ocitanje(2),
+        obradi_ocitanje(3),
+        obradi_ocitanje(4)
+    )
+    
+    brzine=[]
+    
+    for kamera_id, brzina, greska in rezultati:
+        if greska is None:
+            print(f"kamera {kamera_id}: {brzina} km/h")
+            brzine.append(brzina)
+        else:
+            print(f"kamera {kamera_id}: {greska}")
+
+    if brzine:
+        prosjek = sum(brzine) / len(brzine)
+        print(f"prosjecna brzina: {prosjek:.2f} km/h")
+    else:
+        print("nema uspjesnih ocitanja")
+
+    # Ako sve kamere zakasne, za svaku ce se ispisati da je isteklo
+    # vrijeme cekanja i da nema uspjesnih ocitanja.
+
+asyncio.run(main())
