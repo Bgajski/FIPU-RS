@@ -26,3 +26,9 @@ async def dohvati_s_ponavljanjem():
         except asyncio.TimeoutError:
             print(f"pokusaj {pokusaj}: isteklo vrijeme cekanja")
 
+            if pokusaj<3:
+                print(f"cekam {odgoda} sekundi prije sljedeceg pokusaja")
+                await asyncio.sleep(odgoda)
+                odgoda=odgoda*2
+
+    return None
